@@ -336,40 +336,48 @@
               </div>
             </div>
 
+            <div class="easy-field">
+              <label>Video Type (Smart Auto Preset)</label>
+              <div class="easy-seg-row" style="grid-template-columns:1fr 1fr">
+                <button type="button" class="easy-seg active" data-easy-vtype="broll">🚗 B-Roll / Car / Travel</button>
+                <button type="button" class="easy-seg" data-easy-vtype="talking">🗣 Talking Head / Speech</button>
+              </div>
+            </div>
+
             <div class="easy-toggle-grid">
               <label class="easy-chip">
-                <input type="checkbox" id="easyCutSilence" checked />
-                <span>✂️ <b>Silence Hatao</b><small>Bina bole wala gap cut</small></span>
+                <input type="checkbox" id="easyCutSilence" />
+                <span>✂️ <b>Silence Hatao</b><small>Speech gaps cut (talking)</small></span>
               </label>
               <label class="easy-chip">
                 <input type="checkbox" id="easyBoostAudio" checked />
-                <span>🎙 <b>Studio Voice</b><small>EQ + Compressor + -14 LUFS</small></span>
+                <span>🎙 <b>Studio Audio</b><small>EQ + Compressor + -14 LUFS</small></span>
               </label>
               <label class="easy-chip">
                 <input type="checkbox" id="easyPunchZoom" checked />
-                <span>🎥 <b>Pro Zoom Cuts</b><small>Auto 1.12× punch-in</small></span>
+                <span>🎥 <b>Smooth Gimbal</b><small>Push-in motion + zoom cuts</small></span>
               </label>
               <label class="easy-chip">
-                <input type="checkbox" id="easyProgressBar" checked />
-                <span>📊 <b>Progress Bar</b><small>Viral top watch bar</small></span>
+                <input type="checkbox" id="easyCinemaBars" checked />
+                <span>🎞 <b>Cinema Bars</b><small>Clean film letterbox</small></span>
               </label>
               <label class="easy-chip">
-                <input type="checkbox" id="easyCineColor" checked />
-                <span>🎨 <b>Sharp Color Look</b><small>Crisp studio grade</small></span>
+                <input type="checkbox" id="easyProgressBar" />
+                <span>📊 <b>Progress Bar</b><small>Optional top watch bar</small></span>
               </label>
               <label class="easy-chip">
-                <input type="checkbox" id="easyBurnHook" checked />
-                <span>💬 <b>AI Auto Captions</b><small>Awaz sun kar khud likhega</small></span>
+                <input type="checkbox" id="easyBurnHook" />
+                <span>💬 <b>AI Speech Captions</b><small>Sirf bolne wale videos</small></span>
               </label>
             </div>
 
             <div class="easy-field">
               <label>Pro Color Look &amp; Quality</label>
               <div class="easy-seg-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px">
-                <button type="button" class="easy-seg active" data-easy-look="studio-clean">Clean HD</button>
+                <button type="button" class="easy-seg active" data-easy-look="luxury-auto">Luxury</button>
                 <button type="button" class="easy-seg" data-easy-look="teal-orange">Cinema</button>
+                <button type="button" class="easy-seg" data-easy-look="studio-clean">Clean HD</button>
                 <button type="button" class="easy-seg" data-easy-look="moody-dark">Moody</button>
-                <button type="button" class="easy-seg" data-easy-look="none">Raw</button>
               </div>
               <div class="easy-seg-row" style="grid-template-columns:1fr 1fr">
                 <button type="button" class="easy-seg active" data-easy-quality="1080p">Full HD 1080p</button>
@@ -466,9 +474,9 @@
             <div class="easy-field">
               <label>Viral Transitions Pack (Clips ke beech)</label>
               <div class="easy-seg-row" style="grid-template-columns:repeat(3,1fr);gap:5px">
-                <button type="button" class="easy-seg active" data-easy-trans="viral-mix">🔥 Viral Mix</button>
+                <button type="button" class="easy-seg active" data-easy-trans="luxury-reel">✨ Luxury Mix</button>
+                <button type="button" class="easy-seg" data-easy-trans="viral-mix">🔥 Viral Mix</button>
                 <button type="button" class="easy-seg" data-easy-trans="whip-slide">⚡ Whip Slide</button>
-                <button type="button" class="easy-seg" data-easy-trans="glitch-slice">📺 Glitch Slice</button>
                 <button type="button" class="easy-seg" data-easy-trans="cinematic-zoom">🎥 Zoom</button>
                 <button type="button" class="easy-seg" data-easy-trans="flash-white">📸 Flash</button>
                 <button type="button" class="easy-seg" data-easy-trans="none">Hard Cut</button>
@@ -477,22 +485,19 @@
 
             <div class="easy-field">
               <div class="easy-sync-head">
-                <label>Background Music (AI Auto-Pick + Ducking)</label>
-                <b id="easyMusicVolVal" class="easy-sync-val">24%</b>
+                <label>Background Music (Best: Upload Real MP3 Song!)</label>
+                <b id="easyMusicVolVal" class="easy-sync-val">28%</b>
               </div>
               <div class="easy-seg-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px">
-                <button type="button" class="easy-seg active" data-easy-music="auto">🤖 Auto</button>
-                <button type="button" class="easy-seg" data-easy-music="viral-phonk">Phonk</button>
-                <button type="button" class="easy-seg" data-easy-music="upbeat-reel">Pop</button>
-                <button type="button" class="easy-seg" data-easy-music="lofi-chill">Lo-Fi</button>
-                <button type="button" class="easy-seg" data-easy-music="cinema-epic">Cinema</button>
-                <button type="button" class="easy-seg" data-easy-music="dark-drill">Dark</button>
-                <button type="button" class="easy-seg" data-easy-music="none">Off</button>
-                <button type="button" class="easy-seg" id="easyCustomSongBtn">🎵 Song</button>
+                <button type="button" class="easy-seg active" data-easy-music="none">Original</button>
+                <button type="button" class="easy-seg" id="easyCustomSongBtn">🎵 Upload MP3</button>
+                <button type="button" class="easy-seg" data-easy-music="viral-phonk">Synth Phonk</button>
+                <button type="button" class="easy-seg" data-easy-music="cinema-epic">Synth Epic</button>
               </div>
+              <small style="display:block;font-size:10px;color:#9b9db8;margin-bottom:6px">💡 Best viral look: Instagram se trending song download karke <b>🎵 Upload MP3</b> lagao!</small>
               <input id="easyMusicFileInput" type="file" accept="audio/*" hidden />
               <div id="easyCustomSongName" class="easy-song-chip" style="display:none"></div>
-              <input id="easyMusicVolSlider" class="easy-range" type="range" min="8" max="50" step="2" value="24" />
+              <input id="easyMusicVolSlider" class="easy-range" type="range" min="8" max="60" step="2" value="28" />
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
                 <label class="mini-check"><input type="checkbox" id="easyMusicDuck" checked /> Auto-duck under voice</label>
                 <label class="mini-check"><input type="checkbox" id="easyAutoSfx" checked /> Transition Whoosh SFX</label>

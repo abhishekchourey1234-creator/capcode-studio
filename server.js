@@ -1126,7 +1126,10 @@ async function runReelBuildJob(jobId, body) {
     const transitionDuration = Math.max(0.15, Math.min(0.6, Number(body.transitionDuration) || 0.32));
     const cutSilence = body.cutSilence !== false;
     const punchZoom = body.punchZoom !== false;
-    const progressBar = body.progressBar !== false;
+    const smoothMotion = Boolean(body.smoothMotion);
+    const cinemaBars = Boolean(body.cinemaBars);
+    const titleStyle = body.titleStyle === 'luxury' ? 'luxury' : 'pill';
+    const progressBar = body.progressBar === true;
     const voiceEnhance = body.voiceEnhance !== false;
     const colorLook = body.colorLook || 'studio-clean';
     const speed = Math.max(0.8, Math.min(1.4, Number(body.speed) || 1.0));
@@ -1179,6 +1182,8 @@ async function runReelBuildJob(jobId, body) {
         targetW: w,
         targetH: h,
         punchZoom,
+        smoothMotion,
+        motionDir: i,
         speed,
       });
       const nMeta = await probeMedia(normPath);
@@ -1272,6 +1277,8 @@ async function runReelBuildJob(jobId, body) {
       voiceEnhance,
       introFade: body.introFade !== false,
       hookTitle,
+      cinemaBars,
+      titleStyle,
       assFilter,
       fontsDir: FONTS_DIR,
     });
@@ -1288,6 +1295,8 @@ async function runReelBuildJob(jobId, body) {
         voiceEnhance,
         introFade: body.introFade !== false,
         hookTitle: '',
+        cinemaBars,
+        titleStyle,
         assFilter: null,
         fontsDir: FONTS_DIR,
       });
@@ -1299,7 +1308,7 @@ async function runReelBuildJob(jobId, body) {
 
     // Stage E: Background Music + Sidechain Ducking + Transition Whoosh SFX
     setJob(3, 'Mixing viral background music, ducking & whoosh SFX...');
-    const rawMusic = body.musicPreset || 'auto';
+    const rawMusic = body.musicPreset || 'none';
     let chosenMusic = rawMusic;
     let musicPath = null;
     if (rawMusic === 'auto') {

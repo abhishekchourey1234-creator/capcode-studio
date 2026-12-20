@@ -8,9 +8,14 @@ window.CAPCODE_EASY = (() => {
   let selectedAspect = '9:16';
   let selectedLang = 'hinglish';
   let selectedTemplate = 'hinglish-gold';
-  let selectedLook = 'studio-clean';
+  let selectedVType = 'broll'; // broll | talking
+  let selectedLook = 'luxury-auto';
   let selectedQuality = /onrender\.com|railway\.app|fly\.dev/i.test(location.hostname) ? '720p' : '1080p';
-  let selectedTransition = 'viral-mix';
+  let selectedTransition = 'luxury-reel';
+  let selectedMusic = 'none';
+  let customMusicFileId = null;
+  let customMusicName = '';
+  let musicVolume = 0.28;
 
   async function safeJsonFetch(url, opts = {}) {
     const res = await fetch(url, opts);
@@ -34,10 +39,6 @@ window.CAPCODE_EASY = (() => {
     }
     return data;
   }
-  let selectedMusic = 'auto';
-  let customMusicFileId = null;
-  let customMusicName = '';
-  let musicVolume = 0.24;
   let selectedSpeed = 1.0;
   let timingOffsetSec = -0.12;
   let lastEditedCaptions = [];
@@ -677,9 +678,12 @@ window.CAPCODE_EASY = (() => {
           prompt: ($('easyPromptInput')?.value || '').trim(),
           cutSilence: s.cutSilence,
           punchZoom: s.punchZoom,
+          smoothMotion: selectedVType === 'broll' && s.punchZoom,
+          cinemaBars: $('easyCinemaBars')?.checked ?? false,
+          titleStyle: selectedVType === 'broll' ? 'luxury' : 'pill',
           progressBar: s.progressBar,
           voiceEnhance: s.voiceEnhance,
-          colorLook: $('easyCineColor')?.checked ? s.colorLook : 'none',
+          colorLook: s.colorLook,
           speed: s.speed,
           hookTitle: s.hookTitle,
           language: s.language,
@@ -838,6 +842,29 @@ window.CAPCODE_EASY = (() => {
     });
 
     // Controls
+    document.querySelectorAll('[data-easy-vtype]').forEach((b) => {
+      b.addEventListener('click', () => {
+        selectedVType = b.dataset.easyVtype;
+        setActiveSeg('data-easy-vtype', selectedVType);
+        if (selectedVType === 'broll') {
+          if ($('easyCutSilence')) $('easyCutSilence').checked = false;
+          if ($('easyBurnHook')) $('easyBurnHook').checked = false;
+          if ($('easyCinemaBars')) $('easyCinemaBars').checked = true;
+          if ($('easyProgressBar')) $('easyProgressBar').checked = false;
+          setLook('luxury-auto');
+          setTransition('luxury-reel');
+          toast('B-Roll / Car Mode: smooth gimbal motion + luxury grade + cinema bars!');
+        } else {
+          if ($('easyCutSilence')) $('easyCutSilence').checked = true;
+          if ($('easyBurnHook')) $('easyBurnHook').checked = true;
+          if ($('easyCinemaBars')) $('easyCinemaBars').checked = false;
+          if ($('easyProgressBar')) $('easyProgressBar').checked = true;
+          setLook('studio-clean');
+          setTransition('viral-mix');
+          toast('Talking Head Mode: silence cuts + AI speech captions + punch zoom!');
+        }
+      });
+    });
     document.querySelectorAll('[data-easy-aspect]').forEach((b) => b.addEventListener('click', () => setAspect(b.dataset.easyAspect)));
     document.querySelectorAll('[data-easy-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.easyLang)));
     document.querySelectorAll('[data-easy-look]').forEach((b) => b.addEventListener('click', () => setLook(b.dataset.easyLook)));
