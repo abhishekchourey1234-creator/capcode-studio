@@ -9,5 +9,7 @@ services:
         value: 0.0.0.0
       - key: PORT
         value: 10000
+      - key: LOW_MEMORY
+        value: "1"
       - key: GEMINI_API_KEY
         sync: false

@@ -1098,19 +1098,32 @@ function handleAudioUpload(req, res, urlObj) {
   });
 }
 
-async function handleReelBuild(req, res) {
+const LOW_MEM = Boolean(process.env.RENDER || process.env.RAILWAY_ENVIRONMENT || process.env.LOW_MEMORY);
+const REEL_JOBS = new Map();
+
+function pruneOldJobs() {
+  const cutoff = Date.now() - 30 * 60 * 1000;
+  for (const [id, job] of REEL_JOBS.entries()) {
+    if ((job.updatedAt || 0) < cutoff) REEL_JOBS.delete(id);
+  }
+}
+
+async function runReelBuildJob(jobId, body) {
+  const job = REEL_JOBS.get(jobId);
+  const setJob = (step, message, extra = {}) => {
+    if (!job) return;
+    Object.assign(job, { step, message, updatedAt: Date.now(), ...extra });
+  };
+
   const startedAt = Date.now();
   const tempFiles = [];
   try {
-    const body = await readJsonBody(req, 5 * 1024 * 1024);
     const clipList = Array.isArray(body.clips) ? body.clips.filter((c) => c && c.fileId) : [];
-    if (!clipList.length) return sendJson(res, 400, { error: 'Add at least 1 raw clip first.' });
-
     const aspect = ['9:16', '16:9', '1:1'].includes(body.aspect) ? body.aspect : '9:16';
-    const quality = body.quality === '720p' ? '720p' : '1080p';
+    const quality = LOW_MEM ? '720p' : (body.quality === '720p' ? '720p' : '1080p');
     const { w, h } = getExportDimensions(aspect, quality);
-    const transition = REEL_TRANSITIONS[body.transition] ? body.transition : 'auto';
-    const transitionDuration = Math.max(0.15, Math.min(0.7, Number(body.transitionDuration) || 0.35));
+    const transition = REEL_TRANSITIONS[body.transition] ? body.transition : 'viral-mix';
+    const transitionDuration = Math.max(0.15, Math.min(0.6, Number(body.transitionDuration) || 0.32));
     const cutSilence = body.cutSilence !== false;
     const punchZoom = body.punchZoom !== false;
     const progressBar = body.progressBar !== false;
@@ -1131,6 +1144,7 @@ async function handleReelBuild(req, res) {
 
     // Stage A: Normalize & silence-prune every raw clip
     for (let i = 0; i < clipList.length; i++) {
+      setJob(0, `Preparing clip ${i + 1}/${clipList.length} (silence cut + resize)...`);
       const found = resolveMediaFile(clipList[i].fileId);
       if (!found) continue;
       const meta = await probeMedia(found.filePath);
@@ -1164,7 +1178,7 @@ async function handleReelBuild(req, res) {
         segments: keepSegs,
         targetW: w,
         targetH: h,
-        punchZoom: punchZoom,
+        punchZoom,
         speed,
       });
       const nMeta = await probeMedia(normPath);
@@ -1172,9 +1186,10 @@ async function handleReelBuild(req, res) {
       normDurs.push(nMeta.duration);
     }
 
-    if (!normPaths.length) return sendJson(res, 404, { error: 'No valid raw clips found on server.' });
+    if (!normPaths.length) throw new Error('No valid raw clips found on server.');
 
     // Stage B: Stitch with real FFmpeg xfade + acrossfade transitions
+    setJob(1, `Stitching ${normPaths.length} clips (${transition} transitions)...`);
     const stitchedPath = path.join(EXPORTS_DIR, `_stitch_${stamp}.mp4`);
     tempFiles.push(stitchedPath);
     const { totalDuration, transitionsUsed, transitionOffsets } = await stitchClipsWithTransitions({
@@ -1184,11 +1199,16 @@ async function handleReelBuild(req, res) {
       transition,
       transitionDuration,
     });
+    // Free disk/tmpfs immediately after stitching
+    for (const np of normPaths) {
+      if (fs.existsSync(np)) fs.unlink(np, () => {});
+    }
 
     // Stage C: Auto-transcribe the STITCHED reel (zero caption drift across clips/transitions!)
     let captions = Array.isArray(body.captions) ? body.captions.filter((c) => c && c.text && String(c.text).trim()) : [];
     let autoNote = '';
     if (burnCaptions && !captions.length && !body.skipTranscribe) {
+      setJob(2, `AI listening to audio & writing ${language} captions...`);
       try {
         const sttRes = await transcribeMediaFile({
           videoPath: stitchedPath,
@@ -1236,6 +1256,7 @@ async function handleReelBuild(req, res) {
     }
 
     // Stage D: Master Final Reel (Color Look + Hook Card + Captions + Progress Bar + Studio Voice EQ)
+    setJob(3, `Mastering ${w}×${h} video (color look, captions & Studio Voice)...`);
     const masteredPath = path.join(EXPORTS_DIR, `_master_${stamp}.mp4`);
     tempFiles.push(masteredPath);
     const exportId = `capcode_reel_${stamp}.mp4`;
@@ -1273,10 +1294,11 @@ async function handleReelBuild(req, res) {
       burnedCaptions = false;
     }
     if (mRes.code !== 0) {
-      throw new Error(`Reel mastering failed: ${mRes.stderr.slice(-450)}`);
+      throw new Error(`Reel mastering failed: ${mRes.stderr.slice(-400)}`);
     }
 
-    // Stage E: Background Music (Auto-Matched / Custom Upload) + Sidechain Ducking + Transition Whoosh SFX!
+    // Stage E: Background Music + Sidechain Ducking + Transition Whoosh SFX
+    setJob(3, 'Mixing viral background music, ducking & whoosh SFX...');
     const rawMusic = body.musicPreset || 'auto';
     let chosenMusic = rawMusic;
     let musicPath = null;
@@ -1331,32 +1353,83 @@ async function handleReelBuild(req, res) {
     const stat = fs.statSync(outPath);
     const outMeta = await probeMedia(outPath);
 
-    sendJson(res, 200, {
-      ok: true,
-      exportId,
-      url: `/api/media/${encodeURIComponent(exportId)}`,
-      sizeBytes: stat.size,
-      origDuration: Math.round(origTotalDur * 100) / 100,
-      duration: outMeta.duration,
-      resolution: `${outMeta.width}x${outMeta.height}`,
-      clipCount: normPaths.length,
-      silencesCut: totalSilencesCut,
-      transitionsUsed,
-      musicUsed: mixInfo.bgm ? chosenMusic : 'none',
-      duckingApplied: Boolean(mixInfo.bgm && body.musicDucking !== false),
-      sfxCount: mixInfo.sfxCount || 0,
-      burnedCaptions,
-      captions,
-      autoNote,
-      renderMs: Date.now() - startedAt,
+    setJob(4, 'Viral Reel MP4 ready!', {
+      status: 'done',
+      result: {
+        ok: true,
+        exportId,
+        url: `/api/media/${encodeURIComponent(exportId)}`,
+        sizeBytes: stat.size,
+        origDuration: Math.round(origTotalDur * 100) / 100,
+        duration: outMeta.duration,
+        resolution: `${outMeta.width}x${outMeta.height}`,
+        clipCount: normPaths.length,
+        silencesCut: totalSilencesCut,
+        transitionsUsed,
+        musicUsed: mixInfo.bgm ? chosenMusic : 'none',
+        duckingApplied: Boolean(mixInfo.bgm && body.musicDucking !== false),
+        sfxCount: mixInfo.sfxCount || 0,
+        burnedCaptions,
+        captions,
+        autoNote,
+        renderMs: Date.now() - startedAt,
+      },
     });
   } catch (err) {
-    sendJson(res, 500, { error: err.message });
+    setJob(3, err.message, { status: 'error', error: err.message });
   } finally {
     for (const f of tempFiles) {
       if (f && fs.existsSync(f)) fs.unlink(f, () => {});
     }
   }
+}
+
+async function handleReelBuild(req, res) {
+  try {
+    pruneOldJobs();
+    const body = await readJsonBody(req, 5 * 1024 * 1024);
+    const clipList = Array.isArray(body.clips) ? body.clips.filter((c) => c && c.fileId) : [];
+    if (!clipList.length) return sendJson(res, 400, { error: 'Add at least 1 raw clip first.' });
+
+    // Async mode (used by Easy Edit UI — immune to Render HTTP proxy timeouts!)
+    if (body.async !== false) {
+      const jobId = `job_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+      REEL_JOBS.set(jobId, {
+        id: jobId,
+        status: 'running',
+        step: 0,
+        message: 'Starting viral reel pipeline...',
+        updatedAt: Date.now(),
+      });
+      setImmediate(() => runReelBuildJob(jobId, body));
+      return sendJson(res, 202, { ok: true, async: true, jobId });
+    }
+
+    // Synchronous fallback (for direct curl/API callers passing async: false)
+    const jobId = `sync_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+    REEL_JOBS.set(jobId, { id: jobId, status: 'running', step: 0, message: 'Starting...', updatedAt: Date.now() });
+    await runReelBuildJob(jobId, body);
+    const finalJob = REEL_JOBS.get(jobId);
+    REEL_JOBS.delete(jobId);
+    if (finalJob?.status === 'done') return sendJson(res, 200, finalJob.result);
+    return sendJson(res, 500, { error: finalJob?.error || 'Reel build failed' });
+  } catch (err) {
+    sendJson(res, 500, { error: err.message });
+  }
+}
+
+function handleReelStatus(req, res, jobId) {
+  const job = REEL_JOBS.get(safeFileName(jobId));
+  if (!job) return sendJson(res, 404, { error: 'Render job not found or expired (server may have restarted). Please try again.' });
+  sendJson(res, 200, {
+    ok: true,
+    id: job.id,
+    status: job.status,
+    step: job.step,
+    message: job.message,
+    error: job.error || null,
+    result: job.status === 'done' ? job.result : null,
+  });
 }
 
 const server = http.createServer(async (req, res) => {
@@ -1377,6 +1450,9 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/ai-director' && req.method === 'POST') return handleAiDirector(req, res);
   if (pathname === '/api/generate-clip-pack' && req.method === 'POST') return handleGenerateClipPack(req, res);
   if (pathname === '/api/reel/build' && req.method === 'POST') return handleReelBuild(req, res);
+  if (pathname.startsWith('/api/reel/status/') && req.method === 'GET') {
+    return handleReelStatus(req, res, pathname.slice('/api/reel/status/'.length));
+  }
   if (pathname === '/api/templates' && req.method === 'GET') {
     return sendJson(res, 200, { ok: true, templates: ASS_TEMPLATES });
   }

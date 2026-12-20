@@ -20,6 +20,7 @@ RUN mkdir -p workspace/uploads workspace/exports workspace/frames workspace/musi
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=10000
+ENV LOW_MEMORY=1
 
 EXPOSE 10000
-CMD ["node", "server.js"]
+CMD ["node", "--max-old-space-size=192", "server.js"]

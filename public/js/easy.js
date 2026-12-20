@@ -9,8 +9,31 @@ window.CAPCODE_EASY = (() => {
   let selectedLang = 'hinglish';
   let selectedTemplate = 'hinglish-gold';
   let selectedLook = 'studio-clean';
-  let selectedQuality = '1080p';
+  let selectedQuality = /onrender\.com|railway\.app|fly\.dev/i.test(location.hostname) ? '720p' : '1080p';
   let selectedTransition = 'viral-mix';
+
+  async function safeJsonFetch(url, opts = {}) {
+    const res = await fetch(url, opts);
+    const text = await res.text();
+    let data = {};
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(
+          res.status >= 500
+            ? `Server busy/timeout (${res.status}). Try 720p Fast or fewer/shorter clips on free hosting.`
+            : `Unexpected response (${res.status}): ${text.slice(0, 120)}`
+        );
+      }
+    } else if (!res.ok) {
+      throw new Error(`Server returned empty error (${res.status}). Try 720p Fast or shorter clips.`);
+    }
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.error || `Request failed (${res.status})`);
+    }
+    return data;
+  }
   let selectedMusic = 'auto';
   let customMusicFileId = null;
   let customMusicName = '';
@@ -633,16 +656,14 @@ window.CAPCODE_EASY = (() => {
       }
       if (!clips.length) throw new Error('No clips available.');
 
-      setProgress(1, `Stitching ${clips.length} clip${clips.length > 1 ? 's' : ''} (${selectedTransition} transitions)...`);
+      setProgress(0, `Starting viral reel (${clips.length} clip${clips.length > 1 ? 's' : ''})...`);
       const s = getCurrentSettings();
 
-      const timer2 = setTimeout(() => setProgress(2), 2500);
-      const timer3 = setTimeout(() => setProgress(3), 5500);
-
-      const res = await fetch('/api/reel/build', {
+      const startData = await safeJsonFetch('/api/reel/build', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          async: true,
           clips: clips.map((c) => ({ fileId: c.fileId, originalName: c.originalName })),
           aspect: s.aspect,
           quality: s.quality,
@@ -669,11 +690,27 @@ window.CAPCODE_EASY = (() => {
           skipTranscribe: reuseCaptions,
         }),
       });
-      clearTimeout(timer2);
-      clearTimeout(timer3);
 
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || 'Reel build failed');
+      let data = startData;
+      if (startData.async && startData.jobId) {
+        // Poll real live backend progress (immune to Render HTTP proxy timeouts!)
+        const deadline = Date.now() + 5 * 60 * 1000;
+        while (Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 1600));
+          const st = await safeJsonFetch(`/api/reel/status/${encodeURIComponent(startData.jobId)}`, { cache: 'no-store' });
+          setProgress(Math.min(3, Number(st.step) || 0), st.message);
+          if (st.status === 'done' && st.result) {
+            data = st.result;
+            break;
+          }
+          if (st.status === 'error') {
+            throw new Error(st.error || st.message || 'Reel build failed on server.');
+          }
+        }
+        if (!data || !data.exportId) {
+          throw new Error('Render took too long. Try 720p Fast or shorter clips.');
+        }
+      }
 
       setProgress(4);
       if (!reuseCaptions) {
@@ -828,6 +865,7 @@ window.CAPCODE_EASY = (() => {
     document.querySelectorAll('[data-easy-sync]').forEach((b) => b.addEventListener('click', () => setTimingOffset(b.dataset.easySync)));
     $('easyTimingSlider')?.addEventListener('input', (e) => setTimingOffset(e.target.value));
     setTimingOffset(-0.12);
+    setQuality(selectedQuality);
 
     $('easyAutoEditBtn')?.addEventListener('click', () => buildViralReel(false));
   }
