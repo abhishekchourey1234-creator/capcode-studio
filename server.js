@@ -1438,6 +1438,8 @@ const server = http.createServer(async (req, res) => {
   fs.createReadStream(indexHtml).pipe(res);
 });
 
+server.requestTimeout = 0; // allow large mobile video uploads without timeout
+server.headersTimeout = 120000;
 server.listen(PORT, HOST, () => {
   console.log(`\n  CapCode AI Video Studio running at http://${HOST}:${PORT}\n`);
 });

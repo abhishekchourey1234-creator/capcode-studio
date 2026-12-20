@@ -311,39 +311,76 @@ window.CAPCODE_EASY = (() => {
     }
   }
 
+  function uploadSingleXhr(file, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `/api/upload?name=${encodeURIComponent(file.name)}`);
+      xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+      xhr.timeout = 180000;
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable && onProgress) {
+          onProgress(Math.round((ev.loaded / ev.total) * 100));
+        }
+      };
+      xhr.onload = () => {
+        try {
+          const data = JSON.parse(xhr.responseText || '{}');
+          if (xhr.status >= 200 && xhr.status < 300 && data.ok) resolve(data);
+          else reject(new Error(data.error || `Upload failed (${xhr.status})`));
+        } catch {
+          reject(new Error(`Server error (${xhr.status}) during upload.`));
+        }
+      };
+      xhr.onerror = () => {
+        const isTunnel = /lhr\.life|localhost\.run|trycloudflare/i.test(location.hostname);
+        reject(
+          new Error(
+            isTunnel
+              ? 'Free tunnel ne upload slow/drop kar diya. Same phone par fast upload ke liye http://127.0.0.1:3456 kholo!'
+              : 'Network connection lost while uploading. Please try again.'
+          )
+        );
+      };
+      xhr.ontimeout = () => reject(new Error('Upload timed out — try a smaller clip or use http://127.0.0.1:3456.'));
+      xhr.send(file);
+    });
+  }
+
   async function uploadFiles(fileList) {
     const files = Array.from(fileList || []);
     if (!files.length) return;
     const drop = $('easyDropZone');
+    const titleEl = drop?.querySelector('strong');
+    const origTitle = titleEl?.textContent || 'Tap karke 1 ya multiple Raw Clips upload karo';
     if (drop) drop.classList.add('loading');
-    toast(`Uploading ${files.length} clip${files.length > 1 ? 's' : ''}...`);
 
     try {
-      for (const file of files) {
-        const res = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': file.type || 'application/octet-stream' },
-          body: file,
+      for (let idx = 0; idx < files.length; idx++) {
+        const file = files[idx];
+        const data = await uploadSingleXhr(file, (pct) => {
+          if (titleEl) titleEl.textContent = `Uploading (${idx + 1}/${files.length}): ${pct}%`;
         });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || `Failed uploading ${file.name}`);
 
-        const aRes = await fetch('/api/analyze', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fileId: data.fileId, noiseDb: -30, minDuration: 0.45 }),
-        });
-        const aData = await aRes.json();
-        clips.push({
-          ...data,
-          silences: aData.ok ? aData.silences || [] : [],
-        });
+        let silences = [];
+        try {
+          const aRes = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fileId: data.fileId, noiseDb: -30, minDuration: 0.45 }),
+          });
+          const aData = await aRes.json();
+          if (aData.ok) silences = aData.silences || [];
+        } catch {
+          // non-fatal — silence scan runs again during reel build
+        }
+        clips.push({ ...data, silences });
       }
       renderClipQueue();
       toast(`${files.length} raw clip${files.length > 1 ? 's' : ''} queue mein add ho gaye!`);
     } catch (err) {
       toast(err.message, 'error');
     } finally {
+      if (titleEl) titleEl.textContent = origTitle;
       if (drop) drop.classList.remove('loading');
     }
   }
