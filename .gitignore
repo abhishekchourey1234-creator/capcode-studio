@@ -1,0 +1,10 @@
+node_modules/
+workspace/uploads/*
+workspace/exports/*
+workspace/frames/*
+workspace/music/*
+workspace/db.json
+workspace/db.json.tmp
+!workspace/fonts/
+*.log
+.DS_Store

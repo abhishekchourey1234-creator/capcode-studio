@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CapCode — AI Video Editor Studio | Code-First Editing</title>
+  <meta name="description" content="Direct your video edit in plain English. CapCode fuses Capish-style viral 3D Hinglish captions with Claude Code's FFmpeg & Remotion rendering pipeline." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Devanagari:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- =========================================================
+       LANDING / SHOWCASE VIEW
+       ========================================================= -->
+  <div id="landingView" class="view active">
+    <!-- Sticky Glass Navbar -->
+    <header class="navbar">
+      <div class="nav-inner">
+        <a href="#top" class="brand">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </span>
+          <span class="brand-text">Cap<span class="accent-text">Code</span></span>
+          <span class="brand-pill">AI STUDIO</span>
+        </a>
+
+        <nav id="navLinks" class="nav-links">
+          <a href="#pipeline">AI Pipeline</a>
+          <a href="#templates">Templates</a>
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button id="navAuthBtn" class="btn btn-ghost btn-sm" data-open-auth>Sign In</button>
+          <button class="btn btn-primary btn-sm" data-open-studio>
+            Open Studio →
+          </button>
+          <button id="mobileMenuBtn" class="menu-btn" aria-label="Toggle Menu">☰</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="top" class="hero">
+      <div class="hero-glow glow-violet"></div>
+      <div class="hero-glow glow-cyan"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-pill">
+            <span class="pulse-dot"></span>
+            Inspired by Capish × Claude Code Video Pipeline
+          </div>
+          <h1>
+            Direct your edit in <span class="grad-text">plain English.</span><br />
+            Rendered in real code.
+          </h1>
+          <p class="hero-sub">
+            Skip tedious keyframing. CapCode transcribes every word (English, Hinglish &amp; Hindi), prunes dead air with FFmpeg, places 3D depth captions behind the speaker, masters audio to <strong>-14 LUFS</strong>, and inspects keyframes automatically.
+          </p>
+
+          <div class="hero-ctas">
+            <button class="btn btn-primary btn-lg" data-open-studio>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              Launch AI Video Studio
+            </button>
+            <a href="#pipeline" class="btn btn-ghost btn-lg">How Claude Code Edits</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric">
+              <strong>5-Stage</strong>
+              <span>Agentic Pipeline</span>
+            </div>
+            <div class="metric-div"></div>
+            <div class="metric">
+              <strong>3D Mask</strong>
+              <span>Behind-Head Captions</span>
+            </div>
+            <div class="metric-div"></div>
+            <div class="metric">
+              <strong>FFmpeg 9.1</strong>
+              <span>Real Local Renders</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Interactive 9:16 Hero Reel Preview -->
+        <div class="hero-showcase">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <canvas id="heroPreviewCanvas" width="360" height="640"></canvas>
+            <div class="phone-overlay-badge">LIVE 9:16 · 30 FPS</div>
+            <div id="heroCmdTicker" class="phone-cmd-ticker">
+              $ whisperx raw_reel.mp4 --model large-v3 --lang hinglish
+            </div>
+          </div>
+          <div class="hero-style-bar">
+            <span class="mini-label">Try live style:</span>
+            <div id="heroStylePills" class="hero-pills"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust / Stack Strip -->
+    <section class="stack-strip">
+      <div class="container strip-inner">
+        <span class="strip-title">CORE ARCHITECTURE</span>
+        <div class="strip-logos">
+          <span>FFmpeg Filtergraph</span>
+          <span>WhisperX Word Sync</span>
+          <span>Remotion TSX</span>
+          <span>EBU R128 Loudnorm</span>
+          <span>FFprobe QA</span>
+          <span>Hinglish + 10 Langs</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- How Claude Code Edits Video (Interactive 5-Stage Explorer) -->
+    <section id="pipeline" class="section">
+      <div class="container">
+        <div class="section-head center">
+          <span class="section-badge">Research-Backed Architecture</span>
+          <h2>How Claude Code edits video with AI</h2>
+          <p>
+            Instead of manually dragging clips inside a bloated timeline, AI treats video as structured data—splitting deterministic media ops (<strong>FFmpeg</strong>) from programmatic motion graphics (<strong>Remotion TSX</strong>).
+          </p>
+        </div>
+
+        <div id="pipelineTabs" class="pipeline-tabs"></div>
+        <div id="pipelinePanel" class="pipeline-panel"></div>
+      </div>
+    </section>
+
+    <!-- Viral Caption Templates Gallery (Capish-inspired) -->
+    <section id="templates" class="section section-alt">
+      <div class="container">
+        <div class="section-head center">
+          <span class="section-badge">Capish-Inspired Caption Engine</span>
+          <h2>Viral kinetic styles built for retention</h2>
+          <p>Click any template to launch the live studio pre-configured with colors, animation physics, and 3D depth settings.</p>
+        </div>
+
+        <div id="templatesGalleryGrid" class="tpl-grid"></div>
+      </div>
+    </section>
+
+    <!-- Feature Bento Grid -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head center">
+          <span class="section-badge">Creator Studio Capabilities</span>
+          <h2>Everything modern short-form editors need</h2>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-card bento-wide">
+            <span class="bento-icon violet">⌘</span>
+            <h3>AI Director Terminal</h3>
+            <p>Type natural-language prompts like <em>"Cut all silences &amp; fillers"</em>, <em>"Switch to 16:9 widescreen"</em>, or <em>"Normalize to -14 LUFS"</em>. Every command updates the timeline, live preview, and reproducible FFmpeg script simultaneously.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-icon cyan">3D</span>
+            <h3>Behind-Head Depth Mask</h3>
+            <p>Layer oversized hook captions behind the speaker’s silhouette for studio-grade talking-head Reels without After Effects.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-icon emerald">अ</span>
+            <h3>Hinglish &amp; Regional AI</h3>
+            <p>Built for code-switched Roman Hindi + English, Devanagari Hindi, and multi-language creator workflows.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-icon amber">◫</span>
+            <h3>Platform Safe-Zones</h3>
+            <p>Toggle live Instagram Reels, YouTube Shorts, and TikTok UI masks so captions never get hidden behind buttons.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-icon rose">♪</span>
+            <h3>Word-Synced Auto SFX</h3>
+            <p>Preview synthesized whooshes, pops, clicks, and chimes snapped right onto scene cuts and hook transitions.</p>
+          </div>
+          <div class="bento-card bento-wide">
+            <span class="bento-icon violet">{ }</span>
+            <h3>Real Local FFmpeg Engine &amp; Code Export</h3>
+            <p>Powered by a zero-dependency Node.js + FFmpeg backend right in your browser workspace. Upload real MP4s, run <code>silencedetect</code>, extract 4-frame QA contact sheets, and export real rendered <code>.mp4</code> videos—plus <code>render.sh</code>, <code>CapCodeReel.tsx</code>, <code>edl.json</code>, <code>.srt</code>, and <code>.vtt</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transparent INR Pricing (Capish-style) -->
+    <section id="pricing" class="section section-alt">
+      <div class="container">
+        <div class="section-head center">
+          <span class="section-badge">Simple Creator Pricing</span>
+          <h2>Transparent INR plans. Zero hidden fees.</h2>
+          <p>Start free with full local script exports or scale up with cloud GPU minutes and 4K rendering.</p>
+
+          <label class="billing-switch">
+            <span>Monthly</span>
+            <input type="checkbox" id="billingToggle" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>Annual <em>Save 20%</em></span>
+          </label>
+        </div>
+
+        <div id="pricingGrid" class="pricing-grid"></div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="cta-banner">
+      <div class="container cta-inner">
+        <h2>Ready to direct your next viral reel with AI?</h2>
+        <p>Launch the CapCode Studio—no login required, instant animated 3D demo &amp; live FFmpeg engine.</p>
+        <button class="btn btn-primary btn-lg" data-open-studio>Open CapCode Studio Now →</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="brand">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          </span>
+          <span class="brand-text">Cap<span class="accent-text">Code</span></span>
+        </div>
+        <p class="footer-note">Code-first AI Video Editing Studio · Inspired by Capish UX &amp; Claude Code's FFmpeg/Remotion Architecture.</p>
+        <div class="footer-links">
+          <a href="#pipeline">Pipeline</a>
+          <a href="#templates">Templates</a>
+          <a href="#pricing">Pricing</a>
+          <button class="link-btn" data-open-studio>Studio</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       INTERACTIVE AI VIDEO EDITOR STUDIO VIEW
+       ========================================================= -->
+  <div id="studioView" class="view studio-shell">
+    <!-- Top Studio Header -->
+    <header class="studio-topbar">
+      <div class="stb-left">
+        <button id="btnBackHome" class="icon-btn" title="Back to Landing Page">← Home</button>
+        <div class="stb-divider"></div>
+        <input id="projectNameInput" class="proj-input" type="text" value="Viral AI Reel #01" aria-label="Project name" />
+        <span id="backendStatusBadge" class="status-pill status-offline"><span class="dot"></span>Checking...</span>
+      </div>
+
+      <div class="stb-center">
+        <div class="mode-switch" role="tablist" aria-label="Editor Mode">
+          <button id="btnModeEasy" class="mode-btn active" type="button">✨ Easy Edit</button>
+          <button id="btnModePro" class="mode-btn" type="button">Pro Studio</button>
+        </div>
+        <div class="aspect-group pro-only-ctrl">
+          <button class="aspect-btn active" data-aspect-btn="9:16">9:16</button>
+          <button class="aspect-btn" data-aspect-btn="16:9">16:9</button>
+          <button class="aspect-btn" data-aspect-btn="1:1">1:1</button>
+        </div>
+        <select id="safeZoneSelect" class="studio-select pro-only-ctrl" title="Platform safe-zone overlay">
+          <option value="off">Safe Zone: Off</option>
+          <option value="reels">Safe Zone: IG Reels</option>
+          <option value="shorts">Safe Zone: YT Shorts</option>
+          <option value="tiktok">Safe Zone: TikTok</option>
+        </select>
+      </div>
+
+      <div class="stb-right">
+        <button id="btnUndo" class="icon-btn" title="Undo (Ctrl+Z)">↶</button>
+        <button id="btnRedo" class="icon-btn" title="Redo (Ctrl+Shift+Z)">↷</button>
+        <button id="btnOpenProjects" class="icon-btn" title="Saved Projects">Projects</button>
+        <button id="btnSaveProject" class="icon-btn save-pill" title="Save Project (Ctrl+S)">Save</button>
+        <button id="studioAuthBtn" class="icon-btn" data-open-auth title="Account">Sign In</button>
+        <button id="btnOpenExport" class="btn btn-primary btn-sm">Export ↓</button>
+      </div>
+    </header>
+
+    <!-- EASY MODE: Simple 3-Step Auto Video Editor (Default) -->
+    <section id="easyStudioPane" class="easy-pane active">
+      <div class="easy-container">
+        <div class="easy-hero-title">
+          <h2>Sirf 3 Steps mein AI Video Edit <span>✨</span></h2>
+          <p>Video select karo → Options chuno → <b>Auto-Edit &amp; Download</b> dabao. Baaki sab real FFmpeg khud karega!</p>
+        </div>
+
+        <div class="easy-grid">
+          <!-- STEP 1: Upload Raw Clips (Single or Multiple!) -->
+          <div class="easy-card">
+            <div class="easy-step-head">
+              <span class="easy-step-num">1</span>
+              <div>
+                <h3>Apne Raw Clips Daalo</h3>
+                <small>1 ya multiple clips upload karo — auto cut &amp; transition hoga</small>
+              </div>
+            </div>
+
+            <div id="easyDropZone" class="easy-drop">
+              <input id="easyFileInput" type="file" multiple accept="video/mp4,video/webm,video/quicktime,video/x-matroska" hidden />
+              <div class="easy-drop-icon">🎬</div>
+              <strong>Tap karke 1 ya multiple Raw Clips upload karo</strong>
+              <small>MP4, MOV ya WebM supported</small>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+              <button id="easyClipPackBtn" class="btn btn-primary btn-sm" type="button">
+                ⚡ 3 Demo Clips
+              </button>
+              <button id="easyDemoBtn" class="btn btn-ghost btn-sm" type="button">
+                1 Demo Video
+              </button>
+            </div>
+
+            <div id="easyClipQueue" class="easy-clip-queue" style="display:none"></div>
+
+            <div id="easySourceBox" class="easy-source-box" style="display:none">
+              <video id="easySourceVideo" controls playsinline preload="metadata"></video>
+              <div id="easySourceMeta" class="easy-meta-line"></div>
+            </div>
+          </div>
+
+          <!-- STEP 2: Choose Simple Edits -->
+          <div class="easy-card">
+            <div class="easy-step-head">
+              <span class="easy-step-num">2</span>
+              <div>
+                <h3>Kya Edit Karwana Hai?</h3>
+                <small>Jo chahiye uspe tap karke ON rakho</small>
+              </div>
+            </div>
+
+            <div class="easy-toggle-grid">
+              <label class="easy-chip">
+                <input type="checkbox" id="easyCutSilence" checked />
+                <span>✂️ <b>Silence Hatao</b><small>Bina bole wala gap cut</small></span>
+              </label>
+              <label class="easy-chip">
+                <input type="checkbox" id="easyBoostAudio" checked />
+                <span>🎙 <b>Studio Voice</b><small>EQ + Compressor + -14 LUFS</small></span>
+              </label>
+              <label class="easy-chip">
+                <input type="checkbox" id="easyPunchZoom" checked />
+                <span>🎥 <b>Pro Zoom Cuts</b><small>Auto 1.12× punch-in</small></span>
+              </label>
+              <label class="easy-chip">
+                <input type="checkbox" id="easyProgressBar" checked />
+                <span>📊 <b>Progress Bar</b><small>Viral top watch bar</small></span>
+              </label>
+              <label class="easy-chip">
+                <input type="checkbox" id="easyCineColor" checked />
+                <span>🎨 <b>Sharp Color Look</b><small>Crisp studio grade</small></span>
+              </label>
+              <label class="easy-chip">
+                <input type="checkbox" id="easyBurnHook" checked />
+                <span>💬 <b>AI Auto Captions</b><small>Awaz sun kar khud likhega</small></span>
+              </label>
+            </div>
+
+            <div class="easy-field">
+              <label>Pro Color Look &amp; Quality</label>
+              <div class="easy-seg-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px">
+                <button type="button" class="easy-seg active" data-easy-look="studio-clean">Clean HD</button>
+                <button type="button" class="easy-seg" data-easy-look="teal-orange">Cinema</button>
+                <button type="button" class="easy-seg" data-easy-look="moody-dark">Moody</button>
+                <button type="button" class="easy-seg" data-easy-look="none">Raw</button>
+              </div>
+              <div class="easy-seg-row" style="grid-template-columns:1fr 1fr">
+                <button type="button" class="easy-seg active" data-easy-quality="1080p">Full HD 1080p</button>
+                <button type="button" class="easy-seg" data-easy-quality="720p">Fast 720p</button>
+              </div>
+            </div>
+
+            <div class="easy-field">
+              <label>Caption Language (Auto AI)</label>
+              <div class="easy-seg-row">
+                <button type="button" class="easy-seg active" data-easy-lang="hinglish">Hinglish</button>
+                <button type="button" class="easy-seg" data-easy-lang="hindi">हिंदी (Hindi)</button>
+                <button type="button" class="easy-seg" data-easy-lang="english">English</button>
+              </div>
+            </div>
+
+            <div class="easy-field">
+              <label>Caption Template (Capish Viral Styles)</label>
+              <div id="easyTemplateGrid" class="easy-tpl-grid">
+                <button type="button" class="easy-tpl-card active" data-easy-tpl="hinglish-gold">
+                  <span class="et-badge gold">TOP</span>
+                  <div class="et-prev et-gold">BHAI <b>EK</b> TAP</div>
+                  <small>Hinglish Gold Box</small>
+                </button>
+                <button type="button" class="easy-tpl-card" data-easy-tpl="creator-bold">
+                  <span class="et-badge">VIRAL</span>
+                  <div class="et-prev et-bold">STOP <b>SCROLL</b></div>
+                  <small>Creator Bold Pop</small>
+                </button>
+                <button type="button" class="easy-tpl-card" data-easy-tpl="neon-glow">
+                  <span class="et-badge mint">GLOW</span>
+                  <div class="et-prev et-neon">AUTO <b>EDIT</b></div>
+                  <small>Neon Mint Glow</small>
+                </button>
+                <button type="button" class="easy-tpl-card" data-easy-tpl="chroma-pink">
+                  <span class="et-badge rose">TREND</span>
+                  <div class="et-prev et-chroma">REEL <b>MODE</b></div>
+                  <small>Viral Cyber Rose</small>
+                </button>
+                <button type="button" class="easy-tpl-card" data-easy-tpl="podcast-box">
+                  <span class="et-badge">BOX</span>
+                  <div class="et-prev et-podcast"><span>No <b>dead</b> air</span></div>
+                  <small>Podcast Highlight</small>
+                </button>
+                <button type="button" class="easy-tpl-card" data-easy-tpl="minimal-clean">
+                  <span class="et-badge">LUXE</span>
+                  <div class="et-prev et-minimal">Clean <b>story</b></div>
+                  <small>Clean Editorial</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="easy-field">
+              <div class="easy-sync-head">
+                <label for="easyTimingSlider">Caption Timing Sync</label>
+                <b id="easyTimingVal" class="easy-sync-val">−0.12s</b>
+              </div>
+              <div class="easy-seg-row" style="margin-bottom:6px">
+                <button type="button" class="easy-seg active" data-easy-sync="-0.15">Fast −0.15s</button>
+                <button type="button" class="easy-seg" data-easy-sync="0">Exact 0.0s</button>
+                <button type="button" class="easy-seg" data-easy-sync="0.15">Late +0.15s</button>
+              </div>
+              <input id="easyTimingSlider" class="easy-range" type="range" min="-0.5" max="0.5" step="0.02" value="-0.12" />
+            </div>
+
+            <div class="easy-field">
+              <label>Video Size (Format)</label>
+              <div class="easy-seg-row">
+                <button type="button" class="easy-seg active" data-easy-aspect="9:16">📱 Reel (9:16)</button>
+                <button type="button" class="easy-seg" data-easy-aspect="16:9">📺 YouTube (16:9)</button>
+                <button type="button" class="easy-seg" data-easy-aspect="1:1">⬛ Square (1:1)</button>
+              </div>
+            </div>
+
+            <div class="ai-editor-box">
+              <div class="ai-ed-head">
+                <strong>🤖 Apne AI Editor ko Bolo</strong>
+                <button id="easyVisionBtn" type="button" class="mini-btn vision-btn">👁 Watch Clips &amp; Decide</button>
+              </div>
+              <form id="easyAiPromptForm" class="ai-ed-form">
+                <input id="easyPromptInput" class="easy-input" type="text" placeholder='e.g. "Scene dekh ke best viral edit + music + hook decide karo"' autocomplete="off" />
+                <button id="easyAiPlanBtn" class="btn btn-primary btn-sm" type="submit">Apply</button>
+              </form>
+              <div class="ai-ed-chips">
+                <button type="button" class="prompt-chip" data-ai-chip="Viral reel banao, zoom transitions, 1.15x speed, Cinema look, Hinglish Gold captions">🔥 Viral Fast</button>
+                <button type="button" class="prompt-chip" data-ai-chip="Moody cinematic edit, smooth fade transitions, Neon Mint Glow captions">🌙 Moody Glow</button>
+                <button type="button" class="prompt-chip" data-ai-chip="Clean YouTube 16:9, hard cut, minimal editorial captions">📺 YouTube Clean</button>
+                <button type="button" class="prompt-chip" data-ai-chip="Slide transitions, Cyber Rose captions, hook 'WAIT FOR IT'">⚡ Slide Hook</button>
+              </div>
+              <div id="easyVisionCard" class="vision-card" style="display:none"></div>
+              <div id="easyAiReplyBox" class="ai-ed-reply" style="display:none"></div>
+            </div>
+
+            <div class="easy-field">
+              <label>Viral Transitions Pack (Clips ke beech)</label>
+              <div class="easy-seg-row" style="grid-template-columns:repeat(3,1fr);gap:5px">
+                <button type="button" class="easy-seg active" data-easy-trans="viral-mix">🔥 Viral Mix</button>
+                <button type="button" class="easy-seg" data-easy-trans="whip-slide">⚡ Whip Slide</button>
+                <button type="button" class="easy-seg" data-easy-trans="glitch-slice">📺 Glitch Slice</button>
+                <button type="button" class="easy-seg" data-easy-trans="cinematic-zoom">🎥 Zoom</button>
+                <button type="button" class="easy-seg" data-easy-trans="flash-white">📸 Flash</button>
+                <button type="button" class="easy-seg" data-easy-trans="none">Hard Cut</button>
+              </div>
+            </div>
+
+            <div class="easy-field">
+              <div class="easy-sync-head">
+                <label>Background Music (AI Auto-Pick + Ducking)</label>
+                <b id="easyMusicVolVal" class="easy-sync-val">24%</b>
+              </div>
+              <div class="easy-seg-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px">
+                <button type="button" class="easy-seg active" data-easy-music="auto">🤖 Auto</button>
+                <button type="button" class="easy-seg" data-easy-music="viral-phonk">Phonk</button>
+                <button type="button" class="easy-seg" data-easy-music="upbeat-reel">Pop</button>
+                <button type="button" class="easy-seg" data-easy-music="lofi-chill">Lo-Fi</button>
+                <button type="button" class="easy-seg" data-easy-music="cinema-epic">Cinema</button>
+                <button type="button" class="easy-seg" data-easy-music="dark-drill">Dark</button>
+                <button type="button" class="easy-seg" data-easy-music="none">Off</button>
+                <button type="button" class="easy-seg" id="easyCustomSongBtn">🎵 Song</button>
+              </div>
+              <input id="easyMusicFileInput" type="file" accept="audio/*" hidden />
+              <div id="easyCustomSongName" class="easy-song-chip" style="display:none"></div>
+              <input id="easyMusicVolSlider" class="easy-range" type="range" min="8" max="50" step="2" value="24" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+                <label class="mini-check"><input type="checkbox" id="easyMusicDuck" checked /> Auto-duck under voice</label>
+                <label class="mini-check"><input type="checkbox" id="easyAutoSfx" checked /> Transition Whoosh SFX</label>
+              </div>
+            </div>
+
+            <div class="easy-field" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div>
+                <label>Reel Speed (Pacing)</label>
+                <div class="easy-seg-row" style="grid-template-columns:repeat(3,1fr)">
+                  <button type="button" class="easy-seg active" data-easy-speed="1">1.0×</button>
+                  <button type="button" class="easy-seg" data-easy-speed="1.1">1.1×</button>
+                  <button type="button" class="easy-seg" data-easy-speed="1.2">1.2×</button>
+                </div>
+              </div>
+              <div>
+                <label for="easyHookInput">Opening Hook Banner</label>
+                <input id="easyHookInput" class="easy-input" type="text" placeholder="e.g. WAIT TILL END" value="" style="padding:7px 9px;font-size:12px" />
+              </div>
+            </div>
+
+            <button id="easyAutoEditBtn" class="btn btn-primary btn-lg btn-full easy-go-btn" type="button">
+              🤖 Full Auto Edit (Clips + Music + Transitions + Captions)
+            </button>
+          </div>
+
+          <!-- STEP 3: Result & Download -->
+          <div class="easy-card easy-result-card">
+            <div class="easy-step-head">
+              <span class="easy-step-num done-num">3</span>
+              <div>
+                <h3>Edited Video Taiyaar</h3>
+                <small>Yahi play karke dekho aur seedha download karo</small>
+              </div>
+            </div>
+
+            <div id="easyProgressBox" class="easy-progress" style="display:none">
+              <div id="easyStepProbe" class="ep-item">○ Video check ho raha hai...</div>
+              <div id="easyStepSilence" class="ep-item">○ Silence gaps dhundhe ja rahe hain...</div>
+              <div id="easyStepCaption" class="ep-item">○ AI awaz sun kar captions likh raha hai...</div>
+              <div id="easyStepRender" class="ep-item">○ Cut, resize, captions &amp; audio render...</div>
+              <div id="easyStepDone" class="ep-item">○ Final MP4 ready!</div>
+            </div>
+
+            <div id="easyResultEmpty" class="easy-empty">
+              <div style="font-size:36px;margin-bottom:8px">🎥</div>
+              <strong>Abhi koi video edit nahi hua</strong>
+              <p>Step 1 mein video chuno aur <b>"Auto-Edit &amp; Render Video"</b> dabao. Real edited MP4 yahan play hoga!</p>
+            </div>
+
+            <div id="easyResultBox" class="easy-result-box" style="display:none">
+              <div id="easyResultStats" class="easy-result-stats"></div>
+              <div id="easyCaptionsPreview" class="easy-cap-preview" style="display:none"></div>
+              <video id="easyOutputVideo" controls playsinline preload="metadata"></video>
+              <div class="easy-result-actions">
+                <a id="easyDownloadLink" class="btn btn-emerald btn-lg btn-full" href="#" download>
+                  ⬇ Download Edited MP4
+                </a>
+                <button id="easyOpenInProBtn" class="btn btn-ghost btn-sm btn-full" type="button">
+                  Advanced Timeline / Code mein kholo →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 3-Column Studio Workspace (Pro Mode) -->
+    <div id="proWorkspace" class="studio-workspace">
+      <!-- Left Dock: Tabs + Panels -->
+      <aside class="studio-left">
+        <nav class="studio-tabs">
+          <button class="s-tab active" data-studio-tab="director">✦ AI</button>
+          <button class="s-tab" data-studio-tab="transcript">Text</button>
+          <button class="s-tab" data-studio-tab="styles">Style</button>
+          <button class="s-tab" data-studio-tab="media">Media</button>
+          <button class="s-tab" data-studio-tab="audio">SFX</button>
+          <button class="s-tab" data-studio-tab="code">Code</button>
+        </nav>
+
+        <!-- AI Director Tab -->
+        <div class="tab-pane active" data-tab-pane="director">
+          <div class="pane-head">
+            <h3>AI Director</h3>
+            <span class="mini-tag">Claude-Style</span>
+          </div>
+          <div id="directorLog" class="director-log"></div>
+          <div id="quickPromptChips" class="prompt-chips"></div>
+          <form id="directorForm" class="director-form">
+            <input id="directorInput" type="text" placeholder='e.g. "Cut silences" or "3D depth Hinglish"' autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">Run</button>
+          </form>
+        </div>
+
+        <!-- Text-Based Transcript Tab -->
+        <div class="tab-pane" data-tab-pane="transcript">
+          <div class="pane-head">
+            <h3>Transcript Edit</h3>
+            <div class="lang-pills">
+              <button class="lang-btn active" data-lang-btn="hinglish">Hinglish</button>
+              <button class="lang-btn" data-lang-btn="english">EN</button>
+              <button class="lang-btn" data-lang-btn="hindi">हिंदी</button>
+            </div>
+          </div>
+          <p class="pane-hint">Click any timestamp to seek. Click <b>Cut</b> to remove dead air or retakes from playback &amp; export.</p>
+          <div class="stt-box">
+            <div class="stt-head">
+              <strong>Auto-Transcribe (Cloud STT)</strong>
+              <span id="sttEnvBadge" class="mini-tag">API Key</span>
+            </div>
+            <div class="stt-row">
+              <select id="sttProviderSelect" class="studio-select" style="flex:1">
+                <option value="gemini" selected>Gemini 3 Flash (Auto)</option>
+                <option value="deepgram">Deepgram Nova-3</option>
+                <option value="groq">Groq Whisper v3</option>
+                <option value="openai">OpenAI Whisper-1</option>
+              </select>
+              <button id="btnToggleSttKey" class="mini-btn" type="button">Key</button>
+            </div>
+            <div id="sttKeyWrap" class="stt-key-wrap" style="display:none">
+              <input id="sttApiKeyInput" type="password" placeholder="Paste API key (stored in browser only)" autocomplete="off" />
+              <button id="btnSaveSttKey" class="mini-btn" type="button">Save</button>
+            </div>
+            <button id="btnRunTranscribe" class="btn btn-primary btn-sm btn-full" type="button" style="margin-top:6px">
+              ✦ Transcribe Active Video
+            </button>
+          </div>
+          <div id="transcriptList" class="transcript-list"></div>
+        </div>
+
+        <!-- Styles & 3D Depth Tab -->
+        <div class="tab-pane" data-tab-pane="styles">
+          <div class="pane-head">
+            <h3>Caption Styles</h3>
+            <span class="mini-tag">Capish-Grade</span>
+          </div>
+          <div class="control-stack">
+            <label class="toggle-row">
+              <span>Show Captions</span>
+              <input type="checkbox" id="toggleShowCaptions" checked />
+            </label>
+            <label class="toggle-row">
+              <span>3D Behind-Head Depth Mask</span>
+              <input type="checkbox" id="toggleDepth3d" />
+            </label>
+            <label class="toggle-row">
+              <span>B-Roll Motion Cards</span>
+              <input type="checkbox" id="toggleShowBroll" checked />
+            </label>
+            <div class="slider-row">
+              <label>Accent Color</label>
+              <input type="color" id="accentColorPicker" value="#9c62fa" />
+            </div>
+            <div class="slider-row">
+              <label>Font Scale</label>
+              <input type="range" id="fontSizeSlider" min="70" max="140" value="100" />
+            </div>
+          </div>
+          <div id="studioTemplateGrid" class="style-mini-grid"></div>
+        </div>
+
+        <!-- Media & Upload Tab -->
+        <div class="tab-pane" data-tab-pane="media">
+          <div class="pane-head">
+            <h3>Media Assets</h3>
+            <span class="mini-tag">FFprobe</span>
+          </div>
+          <div id="mediaDropZone" class="drop-zone">
+            <input id="mediaFileInput" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-matroska" hidden />
+            <div class="dz-icon">⬆</div>
+            <strong>Drop MP4 / MOV / WebM</strong>
+            <small>or click to browse local file</small>
+          </div>
+          <div class="btn-stack">
+            <button id="btnGenerateDemo" class="btn btn-primary btn-sm btn-full">Generate Real FFmpeg Demo Clip</button>
+            <button id="btnUseCanvasDemo" class="btn btn-ghost btn-sm btn-full">Switch to 3D Canvas Scene</button>
+          </div>
+          <div id="mediaInfoBox" class="media-info-box"></div>
+        </div>
+
+        <!-- Audio & SFX Tab -->
+        <div class="tab-pane" data-tab-pane="audio">
+          <div class="pane-head">
+            <h3>Audio &amp; SFX</h3>
+            <span class="mini-tag">-14 LUFS</span>
+          </div>
+          <div class="control-stack">
+            <label class="toggle-row">
+              <span>EBU R128 Normalize (-14 LUFS)</span>
+              <input type="checkbox" id="toggleNormalize" checked />
+            </label>
+            <label class="toggle-row">
+              <span>Word-Synced Auto SFX</span>
+              <input type="checkbox" id="toggleSfx" checked />
+            </label>
+          </div>
+          <h4 class="sub-head">Audition SFX Cues</h4>
+          <div class="sfx-grid">
+            <button class="sfx-btn" data-sfx-preview="whoosh">Whoosh</button>
+            <button class="sfx-btn" data-sfx-preview="pop">Cut Pop</button>
+            <button class="sfx-btn" data-sfx-preview="click">Click</button>
+            <button class="sfx-btn" data-sfx-preview="ding">Chime</button>
+          </div>
+          <p class="pane-hint" style="margin-top:14px">SFX synthesize live in-browser via Web Audio API and appear as diamond markers on the audio timeline.</p>
+        </div>
+
+        <!-- Code & Pipeline Inspector Tab -->
+        <div class="tab-pane" data-tab-pane="code">
+          <div class="pane-head">
+            <h3>Generated Code</h3>
+            <div class="code-actions">
+              <button id="btnCopyCode" class="mini-btn">Copy</button>
+              <button id="btnDownloadCode" class="mini-btn">Save</button>
+              <button id="btnDownloadPackInline" class="mini-btn accent-mini">ZIP Pack</button>
+            </div>
+          </div>
+          <div class="code-subtabs">
+            <button class="cs-tab active" data-code-tab="ffmpeg">render.sh</button>
+            <button class="cs-tab" data-code-tab="edl">edl.json</button>
+            <button class="cs-tab" data-code-tab="remotion">Overlay.tsx</button>
+            <button class="cs-tab" data-code-tab="qa">qa.json</button>
+          </div>
+          <pre id="codeInspectorOutput" class="studio-code-view"></pre>
+        </div>
+      </aside>
+
+      <!-- Center Stage: Live Video / Canvas Preview + Transport -->
+      <main class="studio-center">
+        <div class="stage-bg">
+          <div id="stageViewport" class="stage-viewport" data-aspect="9:16">
+            <canvas id="stageCanvas" width="540" height="960"></canvas>
+            <video id="studioVideo" playsinline preload="metadata" style="display:none"></video>
+            <div id="videoCaptionOverlay" class="video-caption-overlay" style="display:none"></div>
+
+            <!-- Platform Safe-Zone Overlay -->
+            <div id="safeZoneOverlay" class="safe-zone-overlay" data-zone="off" style="display:none">
+              <div class="sz-top">Safe Header Zone</div>
+              <div class="sz-rail">
+                <span>♡</span><span>💬</span><span>↗</span><span>⋮</span>
+              </div>
+              <div class="sz-bottom">@capcode · Caption &amp; CTA safe margin</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport-bar">
+          <div class="tp-left">
+            <button id="skipBackBtn" class="icon-btn" title="-2s">−2s</button>
+            <button id="playPauseBtn" class="play-btn" title="Play / Pause (Space)"></button>
+            <button id="skipFwdBtn" class="icon-btn" title="+2s">+2s</button>
+            <span id="timecodeReadout" class="timecode">00:00.6 / 00:16.0</span>
+          </div>
+          <div class="tp-right">
+            <span id="editedDurationBadge" class="edited-badge">Out 00:16.0</span>
+            <select id="speedSelect" class="studio-select">
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+            <button id="muteBtn" class="icon-btn">Audio</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Dock: Color Grade, Transform & QA Inspector -->
+      <aside class="studio-right">
+        <div class="insp-section">
+          <div class="pane-head">
+            <h3>Transform &amp; Grade</h3>
+            <button id="btnResetGrade" class="mini-btn">Reset</button>
+          </div>
+          <div class="grade-row">
+            <div class="gr-label"><span>Zoom</span><b id="zoomSliderVal">100%</b></div>
+            <input type="range" id="zoomSlider" min="100" max="150" value="100" />
+          </div>
+          <div class="grade-row">
+            <div class="gr-label"><span>Brightness</span><b id="gradeBrightnessVal">100%</b></div>
+            <input type="range" id="gradeBrightness" min="65" max="135" value="100" />
+          </div>
+          <div class="grade-row">
+            <div class="gr-label"><span>Contrast</span><b id="gradeContrastVal">104%</b></div>
+            <input type="range" id="gradeContrast" min="65" max="150" value="104" />
+          </div>
+          <div class="grade-row">
+            <div class="gr-label"><span>Saturation</span><b id="gradeSaturationVal">108%</b></div>
+            <input type="range" id="gradeSaturation" min="0" max="180" value="108" />
+          </div>
+          <div class="grade-row">
+            <div class="gr-label"><span>Vignette</span><b id="gradeVignetteVal">24%</b></div>
+            <input type="range" id="gradeVignette" min="0" max="80" value="24" />
+          </div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-stats">
+            <div class="stat-box">
+              <small>Active Takes</small>
+              <strong id="statActiveSegs">7/7</strong>
+            </div>
+            <div class="stat-box">
+              <small>Dead Air Cut</small>
+              <strong id="statSavedSec" class="amber-text">0.0s</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="insp-section">
+          <div class="pane-head">
+            <h3>Frame QA Audit</h3>
+            <span class="mini-tag emerald-tag">FFprobe</span>
+          </div>
+          <button id="btnRunQa" class="btn btn-ghost btn-sm btn-full" style="margin-bottom:10px">Run QA Inspection</button>
+          <div id="qaCheckList" class="qa-list"></div>
+          <div id="qaFrameStrip" class="qa-strip"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Compact Multi-Track Timeline (Pro Mode) -->
+    <section id="proTimeline" class="studio-timeline">
+      <div class="tl-toolbar">
+        <div class="tl-tools-left">
+          <span class="tl-title">TIMELINE</span>
+          <button id="btnSplitClip" class="mini-btn" title="Split clip at playhead (S)">✂ Split</button>
+          <button id="btnAutoCutSilence" class="mini-btn accent-mini">⚡ Auto-Cut Silences</button>
+          <button id="btnRestoreAll" class="mini-btn">Restore All</button>
+        </div>
+        <span class="tl-hint">Drag timeline to scrub · Double-click a clip to cut/restore · Space = Play</span>
+      </div>
+
+      <div class="tl-grid">
+        <div class="tl-labels">
+          <div class="tl-ruler-spacer"></div>
+          <div>A-Roll</div>
+          <div>Captions</div>
+          <div>B-Roll</div>
+          <div>Audio/SFX</div>
+        </div>
+
+        <div id="timelineBody" class="tl-tracks">
+          <div id="timelineRuler" class="tl-ruler"></div>
+          <div id="trackVideo" class="tl-track"></div>
+          <div id="trackCaptions" class="tl-track"></div>
+          <div id="trackBroll" class="tl-track"></div>
+          <div id="trackAudio" class="tl-track tl-audio"></div>
+          <div id="timelinePlayhead" class="tl-playhead" style="left:4%"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>Export Project</h3>
+          <p id="exportSummary" class="modal-sub">Viral AI Reel #01 · 9:16</p>
+        </div>
+        <button class="icon-btn" data-close-modal>✕</button>
+      </div>
+
+      <div class="export-primary">
+        <label class="toggle-row" style="margin-bottom:10px">
+          <span>Burn styled subtitles into MP4 (libass)</span>
+          <input type="checkbox" id="chkBurnCaptions" checked />
+        </label>
+        <button id="btnRenderMp4" class="btn btn-primary btn-full btn-lg">Render Real MP4 (FFmpeg)</button>
+        <div id="exportStatusBox" style="margin-top:12px"></div>
+      </div>
+
+      <div class="export-grid">
+        <button id="btnExpSrt" class="exp-tile">
+          <strong>.SRT</strong>
+          <small>Subtitles</small>
+        </button>
+        <button id="btnExpVtt" class="exp-tile">
+          <strong>.VTT</strong>
+          <small>Web Captions</small>
+        </button>
+        <button id="btnExpSh" class="exp-tile">
+          <strong>render.sh</strong>
+          <small>FFmpeg Script</small>
+        </button>
+        <button id="btnExpTsx" class="exp-tile">
+          <strong>.TSX</strong>
+          <small>Remotion Code</small>
+        </button>
+        <button id="btnExpEdl" class="exp-tile">
+          <strong>edl.json</strong>
+          <small>Cut Decision List</small>
+        </button>
+      </div>
+      <div class="pack-cta-box">
+        <div>
+          <strong>Creator Script &amp; Template Pack (.ZIP)</strong>
+          <small>Includes <code>render.sh</code>, <code>CapCodeReel.tsx</code>, <code>.srt/.vtt</code>, all 8 presets, plus local Whisper &amp; silence-cut Python scripts.</small>
+        </div>
+        <button id="btnDownloadPack" class="btn btn-ghost btn-sm">Download .ZIP ↓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <div>
+          <h3 id="authModalTitle">Sign in to CapCode</h3>
+          <p class="modal-sub">Save projects and reload edits anytime.</p>
+        </div>
+        <button class="icon-btn" data-close-modal>✕</button>
+      </div>
+      <div id="authSignedInBox" style="display:none">
+        <div class="user-card">
+          <div id="userAvatarLetter" class="user-avatar">U</div>
+          <div>
+            <strong id="userDisplayName">Creator</strong>
+            <small id="userDisplayEmail">user@example.com</small>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button id="btnAuthGoProjects" class="btn btn-primary btn-sm" style="flex:1">View Saved Projects</button>
+          <button id="btnLogout" class="btn btn-ghost btn-sm">Sign Out</button>
+        </div>
+      </div>
+      <div id="authFormsBox">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-tab="login">Sign In</button>
+          <button class="auth-tab" data-auth-tab="register">Create Account</button>
+        </div>
+        <form id="authForm" class="auth-form">
+          <div id="authNameRow" style="display:none">
+            <label>Name</label>
+            <input id="authNameInput" type="text" placeholder="Your creator name" />
+          </div>
+          <div>
+            <label>Email</label>
+            <input id="authEmailInput" type="email" required placeholder="you@studio.com" />
+          </div>
+          <div>
+            <label>Password</label>
+            <input id="authPasswordInput" type="password" required minlength="6" placeholder="Min. 6 characters" />
+          </div>
+          <div id="authErrorMsg" class="auth-error" style="display:none"></div>
+          <button id="authSubmitBtn" type="submit" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Projects Modal -->
+  <div id="projectsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>Saved Projects</h3>
+          <p class="modal-sub">Synced with your local CapCode account.</p>
+        </div>
+        <button class="icon-btn" data-close-modal>✕</button>
+      </div>
+      <div id="projectsAuthPrompt" class="export-note warn" style="display:none;margin-bottom:12px">
+        Sign in to save and reload projects across sessions.
+        <button class="btn btn-primary btn-sm" style="margin-top:8px" data-open-auth>Sign In / Register</button>
+      </div>
+      <div id="projectsToolbar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px">
+        <span id="projectsCountLabel" class="modal-sub">0 saved projects</span>
+        <button id="btnSaveAsNew" class="btn btn-primary btn-sm">+ Save Current Edit</button>
+      </div>
+      <div id="projectsList" class="projects-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script src="/js/data.js"></script>
+  <script src="/js/codegen.js"></script>
+  <script src="/js/audio.js"></script>
+  <script src="/js/canvas-stage.js"></script>
+  <script src="/js/studio.js"></script>
+  <script src="/js/easy.js"></script>
+  <script src="/js/account.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

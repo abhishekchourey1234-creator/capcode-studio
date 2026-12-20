@@ -1,0 +1,13 @@
+{
+  "name": "capcode-studio",
+  "version": "1.0.0",
+  "description": "CapCode — Code-first AI Video Editor inspired by Capish & Claude Code's FFmpeg/Remotion pipeline",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
